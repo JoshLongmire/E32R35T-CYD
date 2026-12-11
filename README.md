@@ -8,7 +8,7 @@ The board target is `MARAUDER_CYD_3_5_INCH`. Firmware source is in [`ESP32Maraud
 
 Stock firmware for this board had battery support compiled out, no use for the BOOT button, and a status bar laid out for a smaller screen. GPS was detected once at boot on GPIO 21 and GPIO 25, which are not the serial header on this module.
 
-- **Battery.** The onboard sense pin is IO34. The board divides the cell with two 100k resistors, and the firmware multiplies the ADC reading by 2. The tray shows the percent and the cell voltage.
+- **Battery.** The onboard sense pin is IO34. The tray shows the percent and the cell voltage.
 - **BOOT button.** GPIO 0 goes back one menu. If a scan is running, the button stops it first.
 - **Top tray.** Channel, cell voltage, chip temperature in Fahrenheit, uptime, and RAM percent (`35%`, not `D:35%`). The GPS icon and satellite count sit just left of the battery percent. The skull, Wi-Fi, SD, and touch icons shift left so none of them are covered or cut off.
 - **GPS.** The 4-pin serial header is the USB UART: the pin labeled RX is IO3, the pin labeled TX is IO1. The USB chip drives IO3, so the GPS module's TX wire goes on the pin labeled TX. The firmware listens on IO1 first, then IO3, and keeps listening after boot. **WiFi → Sniffers → Wardrive** shows up after a real NMEA sentence is parsed. An SD card stores the log. It is not required to show the menu.
