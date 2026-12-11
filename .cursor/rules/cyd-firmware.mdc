@@ -1,0 +1,41 @@
+---
+description: 3.5 inch CYD Marauder firmware pins, status bar, build, and flash
+alwaysApply: true
+---
+
+# 3.5 inch CYD firmware
+
+This workspace is the LCDWiki E32R35T (ESP32-32E, 3.5 inch, resistive touch, one USB-C). The only Marauder target is `MARAUDER_CYD_3_5_INCH`. Do not enable other board targets.
+
+Source lives in `ESP32Marauder/esp32_marauder/`. After a firmware change, compile and flash to COM9 unless the user says not to.
+
+- Core: esp32 Arduino 2.0.11 only. Do not use core 3.x.
+- FQBN: `esp32:esp32:d32:PartitionScheme=min_spiffs`
+- CLI config: `tools/arduino-cli.yaml`
+- Port: COM9, 921600, app at `0x10000`
+
+```text
+arduino-cli compile --config-file tools/arduino-cli.yaml --fqbn "esp32:esp32:d32:PartitionScheme=min_spiffs" --warnings none --build-path ESP32Marauder/build ESP32Marauder/esp32_marauder
+arduino-cli upload --config-file tools/arduino-cli.yaml -p COM9 --fqbn "esp32:esp32:d32:PartitionScheme=min_spiffs" --input-dir ESP32Marauder/build ESP32Marauder/esp32_marauder
+```
+
+## Pins
+
+- Battery sense is onboard IO34 (100k/100k, multiply the ADC by 2). IO35 is the spare input header, not the cell.
+- GPS serial header is UART0: RXD0 = IO3, TXD0 = IO1, shared with the CH340. Listen on IO1 first (the pin labeled TX). The CH340 drives IO3.
+- BOOT is GPIO 0, active low, and is the menu back button. It stops a running scan before going back.
+- IO22 is the red LED. Do not use it for GPS.
+
+```cpp
+#define BATTERY_ADC_PIN 34
+#define GPS_TX 1
+#define GPS_RX 3
+```
+
+## Status bar
+
+Keep every icon fully on the 320px bar. The GPS icon and satellite count sit just left of the battery percent, and the other icons shift left to make that slot. RAM is the percent only (`35%`). Temperature is Fahrenheit. Show cell voltage. Do not put FULL/BAT/LOW back on the bar.
+
+Wardrive stays under WiFi → Sniffers and appears only after a parsed NMEA sentence. Keep listening after boot so a module that starts late still unlocks that menu.
+
+Device photos go in `photos/`. Do not commit `ESP32Marauder/build/` or `tools/`.
